@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Prüfungssimulator Klasse A</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="symbol-180.png"><link rel="icon" href="symbol-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Funkprüfung"><meta name="theme-color" content="#14120f">
+<link rel="stylesheet" href="katex.css">
+<style>
+@font-face{font-family:"Schibsted Grotesk";src:url(fonts/schibsted.woff2) format("woff2");font-weight:400 900;font-display:swap}
+textarea{font:14px/1.4 ui-monospace,monospace;width:100%;max-width:68ch;color:inherit;background:var(--pan);border:1px solid var(--line);border-radius:4px;padding:10px}
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#14120f,#f1ede7);--pan:light-dark(#fff,#24211e);--mut:light-dark(#5d574f,#b3aaa0);--line:light-dark(#c9c3ba,#45403a);--red:light-dark(#c8371e,#ff7a5f);--ok:light-dark(#1c6b45,#74cf9f);--sel:light-dark(#14120f,#f1ede7);--selt:light-dark(#fff,#14120f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:1160px;margin:auto;padding:clamp(20px,4vw,48px) max(16px,3vw) 60px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:24px;line-height:1.2;margin:36px 0 12px}
+p{max-width:68ch;margin:0 0 14px}
+small,.m{color:var(--mut);font-size:14px}
+button{font:inherit;color:inherit;background:var(--pan);border:1px solid var(--line);min-height:44px;padding:8px 16px;border-radius:4px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.go{background:#c8371e;border-color:#c8371e;color:#fff;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+[hidden]{display:none!important}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--selt);border-color:var(--sel)}
+#teile{display:grid;grid-template-columns:45fr 45fr 45fr 45fr 60fr;gap:3px;margin:24px 0 10px}
+#teile button{border:0;border-radius:0;text-align:left;padding:16px 14px;min-height:190px;display:flex;flex-direction:column;background:var(--pan);color:var(--mut);opacity:.75}
+#teile button[aria-pressed=true]{background:var(--sel);color:var(--selt);opacity:1}
+#teile .an{color:var(--ink);opacity:1}#teile .an:hover{outline:2px solid var(--ink);outline-offset:-2px}
+#teile .fo{display:block;height:6px;background:var(--line);margin-top:8px}#teile .fo u{display:block;height:100%;background:var(--ok)}
+#teile b{font-size:clamp(40px,7vw,76px);line-height:1}
+#teile i{font-style:normal;margin-top:auto;font-weight:700;overflow-wrap:anywhere;hyphens:auto}
+#teile span{font-size:14px}
+@media(max-width:700px){#teile{grid-template-columns:1fr}#teile button{min-height:60px;flex-direction:row;align-items:center;gap:14px}#teile b{font-size:34px;width:36px}#teile i{margin:0;flex:1}#teile .an{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 14px}#teile .an b{grid-row:1/4}#teile .an .fo{margin-top:6px}}
+select{font:inherit;color:inherit;background:var(--pan);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:8px;width:100%}select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{position:sticky;top:0;z-index:3;background:var(--sel);color:var(--selt)}
+header>div{max-width:1160px;margin:auto;padding:8px max(16px,3vw);display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+header button{background:transparent;border-color:currentColor}
+@media(max-width:480px){header>div{gap:6px 8px}header button{font-size:14px;padding:8px 10px}}
+#uhr{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto}
+#uhr.knapp{background:#c8371e;color:#fff;padding:0 8px}
+#blatt{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:24px;align-items:start}
+@media(max-width:820px){#blatt{grid-template-columns:minmax(0,1fr)}}
+.karte{background:var(--pan);padding:clamp(18px,3vw,34px)}
+.frage{font-size:19px;font-weight:500;line-height:1.45;margin:8px 0 18px;max-width:none;overflow-wrap:break-word}
+.pic{background:#fff;padding:12px;margin:0 0 18px;overflow-x:auto;text-align:center}
+.pic img{max-width:100%;height:auto}
+.ant{display:grid;gap:8px}
+.ant button,.ant div.a{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:center;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:transparent;overflow-wrap:break-word}
+.ant .l{width:32px;height:32px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-weight:700}
+.ant button[aria-checked=true]{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel)}
+.ant button[aria-checked=true] .l{background:var(--sel);color:var(--selt)}
+.ant .pic{margin:0}
+.a.r{border-color:var(--ok)!important;box-shadow:inset 0 0 0 1px var(--ok)}.a.r .l{background:var(--ok);color:var(--pan)}
+.a.f{border-color:var(--red)!important}.a.f .l{color:var(--red)}
+.a em{font-style:normal;font-weight:700;font-size:14px;display:block}
+.a.r em{color:var(--ok)}.a.f em{color:var(--red)}
+#bogen{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+@media(max-width:820px){#bogen{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}}
+#bogen button{padding:0;min-height:44px;position:relative}
+#bogen .da{background:var(--sel);color:var(--selt)}
+#bogen [aria-current=true]{outline:3px solid var(--red);outline-offset:1px;z-index:1}
+#bogen [data-a="1"]::after{content:"";position:absolute;right:0;top:0;border:7px solid;border-color:currentColor currentColor transparent transparent}
+#bogen [data-f]:not([data-f=""])::before{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;border-top:2px solid var(--pan);border-radius:0 0 3px 3px;background:var(--fb)}
+[data-f=g],[data-mk=g]{--fb:var(--ok);--ft:var(--pan)}[data-f=y],[data-mk=y]{--fb:light-dark(#e5ad00,#f4c640);--ft:#14120f}[data-f=r],[data-mk=r]{--fb:var(--red);--ft:var(--pan)}[data-mk=a]{--fb:var(--sel);--ft:var(--selt)}
+.mark{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}.mark>span{flex-basis:100%}
+.mark button{display:flex;align-items:center;gap:8px;padding:8px 14px}.mark button::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--fb)}.mark [data-mk=a]::before{border-radius:0;clip-path:polygon(0 0,100% 0,100% 100%)}
+.mark [aria-pressed=true]{background:var(--fb);border-color:var(--fb);color:var(--ft);font-weight:700}.mark [aria-pressed=true]::before{background:var(--ft)}
+@media(max-width:480px){.mark{gap:5px}.mark button{flex:1 1 auto;justify-content:center;padding:8px 4px;gap:5px;font-size:14px}.mark button::before{width:11px;height:11px}}
+.erg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 230px;gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.bar{position:relative;height:26px;background:var(--pan)}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--red)}.bar.ok i{background:var(--ok)}
+.bar::after{content:"";position:absolute;left:76%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+@media(max-width:600px){.erg{grid-template-columns:minmax(0,1fr) auto}.erg .bar{grid-column:1/-1;order:3}}
+.ko{color:var(--red);font-weight:700}.gut{color:var(--ok);font-weight:700}
+.fr{background:var(--pan);padding:20px;margin-bottom:12px}
+dialog{border:0;padding:0;background:var(--pan);color:var(--ink);max-width:min(1000px,96vw);width:100%}
+dialog::backdrop{background:#000a}
+#frag{max-width:460px;padding:24px}
+#hilfe{height:94vh;max-height:94vh}
+#hilfe[open]{display:flex;flex-direction:column}
+#hilfe .kopf{padding:10px 12px;display:flex;gap:8px;border-bottom:1px solid var(--line)}
+#hreg{display:flex;gap:6px;overflow-x:auto;flex:1}#hreg button{flex:none}
+#hs{overflow:auto;flex:1;background:#fff}#hs img{display:block;width:100%;height:auto;margin:0 auto 8px;border-bottom:1px solid #ccc}
+#hs.gross img{width:170%}
+ul.v{list-style:none;padding:0;margin:0}ul.v li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}ul.v li button{margin-left:auto}
+.katex{font-size:1.1em}
+.a .wf{display:block;margin-top:6px;font-size:15px;color:var(--mut)}
+.erk{border-top:3px solid var(--sel);margin-top:22px;padding-top:16px}
+.erk h3{font-size:20px;margin:0 0 10px}.erk h4{font-size:16px;margin:16px 0 4px}.erk p{margin:0 0 8px;overflow-wrap:break-word}
+.erk ol{margin:4px 0 8px;padding-left:22px}.erk li{padding:2px 0;overflow-wrap:break-word}
+.urt{font-size:20px;font-weight:700;margin:18px 0 0}
+a{color:inherit}
+sub{line-height:0}
+details{margin-top:14px;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}
+dl{margin:0}dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:4px 16px;padding:8px 0;border-top:1px solid var(--line)}dt{font-weight:700;overflow-wrap:break-word}dd{margin:0}dd small{display:block}
+#bogen .ri{background:var(--ok);color:var(--pan);border-color:var(--ok)}#bogen .fa{background:var(--red);color:var(--pan);border-color:var(--red)}
+</style></head><body>
+<header id="kopf" hidden><div><strong id="ktitel"></strong><span id="kstand"></span><span id="uhr" role="timer"></span><button id="bm" hidden>Sofort auflösen</button><button id="bn">Neu starten</button><button id="bh">Hilfsmittel</button><button id="bab">Teil abgeben</button></div></header>
+<main id="app"><h1>Prüfungssimulator Klasse A</h1><p id="lade">Fragenkatalog wird geladen …</p></main>
+<dialog id="hilfe" aria-label="Hilfsmittel"><div class="kopf"><div id="hreg"></div><button id="hz">Größer</button><button id="hx">Schließen</button></div><div id="hs"></div></dialog>
+<dialog id="frag"><p id="ftext"></p><div class="row"><button class="go" id="fja"></button><button id="fzwei" hidden></button><button id="fnein">Zurück</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),app=$('app');
+const T={V:['Vorschriften',45],B:['Betriebliche Kenntnisse',45],N:['Technik Klasse N',45],E:['Technik Klasse E',45],A:['Technik Klasse A',60]},ORD=[...'VBNEA'],L='ABCD';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const rei={},kat={},pic={},ladeT={};
+const lade=(k,f)=>ladeT[k]??=fetch(f).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete ladeT[k];throw e});
+const ladeKat=async ed=>kat[ed]??=Object.fromEntries((await lade('k'+ed,`katalog${ed}.json`)).map(q=>[q.id,q]));
+const ladePic=async t=>{for(const p of await lade('p'+t,`bilder-${t}.json`))pic[p.n]??=URL.createObjectURL(new Blob([p.s],{type:'image/svg+xml'}))};
+const erk={},blt={};
+const ladeErk=async t=>{const [e,b]=await Promise.all([lade('e'+t,`erkl-${t}.json`),lade('bl','blaetter.json')]);for(const x of e)erk[x.id]=x;for(const x of b)blt[x.id]=x};
+const erkl=(ed,id)=>{const e=erk[id];return e&&(ed=='4'&&e.v4||(e.k?e:null))};
+const liste3=l=>`<dl>${l.map(z=>`<div><dt>${esc(z.k)}</dt><dd>${tx(z.l||'')}${z.b?`<small>${tx(z.b)}</small>`:''}</dd></div>`).join('')}</dl>`;
+const tx=s=>esc(s).replace(/_\(?([A-Za-z0-9äöüÄÖÜ]+)\)?/g,'<sub>$1</sub>');
+const verw=(ed,id,e)=>[...new Set([e.p,e.k,e.b,...(e.w||[]),...(e.f||[])].join(' ').match(/\b[VBNEA][A-K]\d{3}\b/g)||[])].filter(x=>x!=id&&kat[ed][x]&&erkl(ed,x)).map(x=>{const q=kat[ed][x],y=erkl(ed,x);return`<details><summary>Frage ${x}, die oben erwähnt wird</summary><p><strong>${q.q}</strong></p>${q.i?bild(q.i,q.alt):''}${q.ai?bild(q.ai[0],'Richtiges Antwortbild'):`<p class="gut">${q.a[0]}</p>`}<p>${tx(y.k)}</p></details>`}).join('');
+function erkHtml(ed,id){const e=erkl(ed,id);if(!e)return'';const g=blt[e.g],p=e.p||g?.p;
+ return`${p?`<h4>Darum ist das so</h4><p>${tx(p)}</p>`:''}<h4>So findest du die Antwort</h4><p>${tx(e.k)}</p>${e.w?`<h4>Rechenweg</h4><ol>${e.w.map(x=>`<li>${tx(x)}</li>`).join('')}</ol>`:''}${e.m?`<h4>Merken</h4><p>${tx(e.m)}</p>`:''}${e.l?liste3(e.l):''}${e.b?`<h4>Das zeigt das Bild</h4><p>${tx(e.b)}</p>`:''}${verw(ed,id,e)}${g?`<details><summary>Alles zum Thema: ${esc(g.t)}</summary>${g.m?`<p>${tx(g.m)}</p>`:''}${liste3(g.l)}</details>`:''}`}
+// Antworten mit Auflösung: r = richtig, f = deine falsche, darunter jeweils warum
+const aufl=(ed,id,q,ord,ant)=>{const w=erkl(ed,id)?.f||[];return ord.map((o,k)=>{const d=ant===o,r=o===0;return`<div class="a ${r?'r':d?'f':''}"><span class="l">${L[k]}</span><span>${r||d?`<em>${r?(d?'Deine Antwort, richtig':'Richtig'):'Deine Antwort, falsch'}</em>`:''}${q.a[o]}${q.ai?bild(q.ai[o],'Antwortbild '+L[k]):''}${w[o]?`<span class="wf">${tx(w[o])}</span>`:''}</span></div>`}).join('')};
+const rnd=n=>{const b=new Uint32Array(1);crypto.getRandomValues(b);return b[0]%n};
+const misch=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+// 25 Fragen: Kapitel anteilig nach ihrer Größe im Katalog
+function ziehe(ed,t){const g={};for(const q of Object.values(kat[ed]))if(q.p==t)(g[q.k]??=[]).push(q.id);
+ const ks=Object.keys(g),n=ks.reduce((s,k)=>s+g[k].length,0),z=ks.map(k=>({k,x:g[k].length*25/n}));z.forEach(o=>{o.c=Math.floor(o.x);o.r=o.x-o.c+rnd(1000)/1e6});
+ let rest=25-z.reduce((s,o)=>s+o.c,0);for(const o of [...z].sort((a,b)=>b.r-a.r))if(rest-->0)o.c++;
+ return misch(z.flatMap(o=>misch(g[o.k]).slice(0,o.c)))}
+const heute=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
+let wahl=ls.get('afu-wahl',{ed:heute()>=20270401?'4':'3',teile:ORD}),lauf=ls.get('afu-lauf',null),marken=ls.get('afu-mark',{}),lernst=ls.get('afu-lern',{}),lz=null,hist=ls.get('afu-hist',[]),tick,db=null,uid=null;
+wahl.mod??='sofort';
+if(lauf)for(const t of lauf.teile){for(const i of t.mk||[])marken[t.ids[i]]??=[1,'',Date.now()];t.mk=[]}ls.set('afu-mark',marken);
+const sofort=()=>lauf?.mod=='sofort',ENDLOS=9e15;
+const sichere=()=>ls.set('afu-lauf',lauf);
+const zeit=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const punkte=t=>t.ant.filter(x=>x===0).length;
+const urteil=p=>p>=19?['bestanden','gut']:p>=17?['mündliche Nachprüfung möglich','ko']:['nicht bestanden','ko'];
+const bild=(n,alt)=>pic[n]?`<div class="pic"><img src="${pic[n]}" alt="${esc(alt||'Abbildung zur Frage')}"></div>`:'';
+function kopf(an){$('kopf').hidden=!an;if(!an)clearInterval(tick)}
+function oben(){scrollTo(0,0)}
+function ask(t,ja,zwei){return new Promise(r=>{$('fzwei').hidden=!zwei;$('fzwei').textContent=zwei||'';$('fzwei').onclick=()=>$('frag').close('zwei');$('ftext').textContent=t;$('fja').textContent=ja;const d=$('frag');d.returnValue='';$('fja').onclick=()=>d.close('ja');$('fnein').onclick=()=>d.close('');d.onclose=()=>r(d.returnValue=='zwei'?'zwei':d.returnValue=='ja');d.showModal()})}
+
+function start(){kopf(false);lz=null;const re=wahl.mod=='reihe';
+ const n=wahl.teile.length,min=wahl.teile.reduce((s,t)=>s+T[t][1],0);
+ app.innerHTML=`<h1>Prüfungssimulator Klasse A</h1>
+<p>${re?'Alle amtlichen Fragen der Bundesnetzagentur, eine nach der anderen.':'Amtliche Fragen der Bundesnetzagentur, zufällig gezogen. Pro Teil brauchst du 19 von 25 Punkten.'}</p>
+<div class="row seg" role="group" aria-label="Ablauf"><button data-m="sofort" aria-pressed="${wahl.mod=='sofort'}">Sofort auflösen, mit Erklärung</button><button data-m="echt" aria-pressed="${wahl.mod=='echt'}">Wie in echt, Ergebnis am Ende</button><button data-m="reihe" aria-pressed="${re}">Der Reihe nach, immer 5 Fragen</button></div>
+<p class="m" style="margin-top:8px">${re?'Die Fragen bleiben in der Reihenfolge des Katalogs, nur die Antworten tauschen ihre Plätze. Die nächsten 5 Fragen kommen, wenn du alle 5 richtig hast.':wahl.mod=='sofort'?'Nach jeder Antwort siehst du, ob sie stimmt, und darunter die Erklärung. Ohne Zeitlimit.':'Mit der echten Prüfungszeit. Das Ergebnis und alle Erklärungen siehst du nach dem letzten Teil.'}</p>
+<div id="teile">${re?ORD.map(t=>{const g=kat[wahl.ed]?reihe(wahl.ed,t).length:0,n=Math.min(g,lst(wahl.ed,t).n*5);return`<button class="an" data-l="${t}"><b>${t}</b><i>${T[t][0]}</i><span>${g?`${n} von ${g} geschafft`:'wird geladen'}</span><span class="fo"><u style="width:${g?n/g*100:0}%"></u></span></button>`}).join(''):ORD.map(t=>`<button data-t="${t}" aria-pressed="${wahl.teile.includes(t)}"><b>${t}</b><i>${T[t][0]}</i><span>25 Fragen${wahl.mod=='echt'?`, ${T[t][1]} min`:''}</span></button>`).join('')}</div>
+<p class="m">${re?'Tippe auf einen Teil. Es geht dort weiter, wo du aufgehört hast.':'Klasse A verlangt alle fünf Teile. Tippe auf einen Teil, um ihn ab- oder anzuwählen. Wer schon Klasse E hat, legt nur Technik A ab.'}</p>
+<div class="row seg" role="group" aria-label="Fragenkatalog"><button data-ed="3" aria-pressed="${wahl.ed=='3'}">3. Auflage, Prüfungen bis 31.03.2027</button><button data-ed="4" aria-pressed="${wahl.ed=='4'}">4. Auflage, Prüfungen ab 01.04.2027</button></div>
+<div class="row" style="margin-top:20px"><button class="go" id="los" ${re?'hidden':''} ${n?'':'disabled'}>${n?`Prüfung starten: ${n*25} Fragen${wahl.mod=='echt'?`, ${min} min`:''}`:'Wähle mindestens einen Teil'}</button><button id="sh">Hilfsmittel ansehen</button></div>
+<p class="m" style="margin-top:14px">Bereitlegen: Papier, Stift und ein einfacher, nicht programmierbarer Taschenrechner. Die Formelsammlung ist wie in der echten Prüfung dabei.</p>
+<p class="m" id="off" role="status" style="font-weight:700"></p><div id="verl"></div>
+<h2>Lernstand übertragen</h2><p>Geschaffte Fragen, Markierungen und Prüfungen liegen nur auf diesem Gerät. Zum Mitnehmen kopierst du sie als Text und fügst ihn auf dem anderen Gerät hier ein.</p>
+<textarea id="ut" rows="3" aria-label="Lernstand als Text" placeholder="Lernstand hier einfügen (beginnt mit FUNK1:)"></textarea><div class="row" style="margin-top:8px"><button id="un">Einfügen und übernehmen</button><button id="ux">Meinen Stand kopieren</button></div><p class="m" id="um" role="status" style="margin-top:8px"></p>
+<h2>Was echt ist und was nachgebaut</h2>
+<p>Aus dem Amt: Fragen, Bilder, Hilfsmittel, Zeiten und Punktgrenze. Bei 17 oder 18 Punkten kann der Prüfer eine mündliche Nachprüfung ansetzen, die gibt es hier nicht. Nachgebaut ist die Auswahl: Jedes Kapitel kommt so oft dran, wie es seinem Anteil im Katalog entspricht. Wie die Bundesnetzagentur ihre Bögen genau zusammenstellt, habe ich nicht gefunden.</p>
+<p class="m">Private Übung, keine amtliche Prüfung. Quelle: Prüfungsfragen zum Erwerb von Amateurfunkprüfungsbescheinigungen, Bundesnetzagentur, 3. Auflage, März 2024, und 4. Auflage, Dezember 2026 (<a href="https://www.bundesnetzagentur.de/amateurfunk">www.bundesnetzagentur.de/amateurfunk</a>), Datenlizenz Deutschland – Namensnennung – Version 2.0 (<a href="https://www.govdata.de/dl-de/by-2-0">www.govdata.de/dl-de/by-2-0</a>). Daten geändert: Formelsatz und Reihenfolge der Antworten. Maschinenlesbare Fassung über DARC e.V. (50ohm.de).</p>
+<p class="m">Erklärungen: aus dem <a href="https://github.com/Amateurfunk-Gruppe/Amateurfunk-Trainer">Amateurfunk-Trainer</a> von Dietmar Reh, für die 4. Auflage teils ergänzt und geändert. Required Notice: Copyright (c) 2026 Dietmar Reh — Amateurfunk-Trainer. Nur nicht kommerziell nutzbar, <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial License 1.0.0</a>. Sie sind nicht amtlich. <a href="LIZENZEN.txt">Alle Lizenzen</a></p>`;
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t,s=new Set(wahl.teile);s.has(t)?s.delete(t):s.add(t);wahl.teile=ORD.filter(x=>s.has(x));ls.set('afu-wahl',wahl);start();app.querySelector(`[data-t=${t}]`).focus()});
+ app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lern(b.dataset.l));if(re&&!kat[wahl.ed]){const ed=wahl.ed;ladeKat(ed).then(()=>{if($('teile')&&wahl.mod=='reihe'&&wahl.ed==ed)start()}).catch(()=>{if($('teile'))fehler(start)})}
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{wahl.mod=b.dataset.m;ls.set('afu-wahl',wahl);start();app.querySelector(`[data-m=${wahl.mod}]`).focus()});
+ app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{wahl.ed=b.dataset.ed;ls.set('afu-wahl',wahl);start();ladeKat(wahl.ed).catch(()=>{})});
+ $('sh').onclick=()=>hilfe();
+ $('los').onclick=async()=>{$('los').disabled=true;$('los').textContent='Fragen werden gezogen …';try{await ladeKat(wahl.ed);neuLauf(wahl.ed,wahl.mod,wahl.teile)}catch(e){fehler(start)}};
+ verlauf();offstart()}
+// Markierungen je Fragennummer: [allgemein 0/1, Farbe ''|g|y|r, Zeitpunkt]. Gelten in allen Modi und bleiben gespeichert
+const MF={a:'Allgemein',g:'Grün',y:'Gelb',r:'Rot'},mvon=id=>marken[id]||[0,'',0];
+const man=(id,k)=>k=='a'?!!mvon(id)[0]:mvon(id)[1]==k;
+const mleiste=id=>`<div class="mark" data-id="${id}" role="group" aria-label="Frage markieren"><span class="m">Frage markieren</span>${Object.keys(MF).map(k=>`<button data-mk="${k}" aria-pressed="${man(id,k)}">${MF[k]}</button>`).join('')}</div>`;
+function mzeig(){app.querySelectorAll('.mark').forEach(e=>e.querySelectorAll('[data-mk]').forEach(b=>b.setAttribute('aria-pressed',man(e.dataset.id,b.dataset.mk))));
+ app.querySelectorAll('#bogen [data-q]').forEach(b=>{const m=mvon(b.dataset.q);b.dataset.a=m[0];b.dataset.f=m[1];b.setAttribute('aria-label',(b.dataset.lb||'')+(m[0]?', markiert':'')+(m[1]?', '+MF[m[1]].toLowerCase()+' markiert':''))})}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;const id=b.parentNode.dataset.id,k=b.dataset.mk,m=[...mvon(id)];if(k=='a')m[0]=m[0]?0:1;else m[1]=m[1]==k?'':k;m[2]=Date.now();marken[id]=m;ls.set('afu-mark',marken);mzeig();moffen[id]=m;msend()});
+let moffen={},mlauf=false,mda=false;
+async function msend(){if(mlauf||!db||!uid||!mda)return;mlauf=true;const d=db.doc(pfad()+'/mark');
+ while(Object.keys(moffen).length){const m=moffen;moffen={};try{try{await d.update({m})}catch(e){if(e?.code!='invalid_argument')throw e;await d.set({m:{...marken}})}}catch{moffen={...m,...moffen};break}}mlauf=false}
+function mabgleich(){db.doc(pfad()+'/mark').onSnapshot(s=>{const f=s.exists&&s.data().m||{};let neu=false;for(const id in f)if(f[id][2]>mvon(id)[2]){marken[id]=[...f[id]];neu=true}
+ if(neu){ls.set('afu-mark',marken);mzeig()}if(!s.metadata?.fromCache&&!mda){mda=true;for(const id in marken)if(marken[id][2]>(f[id]?.[2]||0))moffen[id]=marken[id];msend()}},()=>{})}
+// Der Reihe nach: 5er-Blöcke in Katalogreihenfolge. n = Zahl der geschafften Blöcke, b = offener Block, blk = Antworten je Block
+const reihe=(ed,t)=>rei[ed+t]??=Object.values(kat[ed]).filter(q=>q.p==t).map(q=>q.id).sort();
+const lst=(ed,t)=>(lernst[ed+t]??={n:0,b:0,blk:{}});
+const lsich=()=>ls.set('afu-lern',lernst);
+function lblock(){const s=lst(lz.ed,lz.t),ids=reihe(lz.ed,lz.t).slice(s.b*5,s.b*5+5),k=s.blk[s.b]??={ord:ids.map(()=>misch([0,1,2,3])),ant:ids.map(()=>null),pos:0};return{s,ids,k}}
+async function lern(t){const ed=wahl.ed;try{await Promise.all([ladeKat(ed),ladePic(t),ladeErk(t)])}catch{return fehler(()=>lern(t))}
+ lz={ed,t};const s=lst(ed,t),m=Math.ceil(reihe(ed,t).length/5);s.b=Math.min(s.n,m-1);
+ kopf(true);$('ktitel').textContent=T[t][0];$('bm').hidden=$('uhr').hidden=true;$('bn').style.marginLeft='auto';$('bab').textContent='Zur Startseite';
+ app.innerHTML='<div id="blatt"><section class="karte" id="fk"></section><aside><div id="bogen"></div><p class="m" style="margin:16px 0 6px"><label for="bw">Geschaffte Fragen wiederholen</label></p><select id="bw"></select></aside></div>';
+ $('bogen').onclick=e=>{const b=e.target.closest('[data-i]');if(b)lgeh(+b.dataset.i)};
+ $('bw').onchange=e=>loeffne(+e.target.value);lzeige();oben()}
+function loeffne(b){const s=lst(lz.ed,lz.t);s.b=b;for(const k in s.blk)if(+k!=s.n||s.n==b&&s.blk[k].ant.every(x=>x!==null))delete s.blk[k];lzeige();oben()}
+function lgeh(i){const {ids,k}=lblock();k.pos=Math.max(0,Math.min(ids.length-1,i));lzeige();if(innerWidth<821)oben()}
+function lzeige(){const {s,ids,k}=lblock(),i=k.pos,q=kat[lz.ed][ids[i]],alle=reihe(lz.ed,lz.t),m=Math.ceil(alle.length/5),z=ids.length,auf=k.ant[i]!==null,fertig=k.ant.every(x=>x!==null),r=k.ant.filter(x=>x===0).length,gut=fertig&&r==z,ende=gut&&s.b+1>=m;lsich();
+ $('fk').innerHTML=`<div class="row"><span class="m">Frage ${s.b*5+i+1} von ${alle.length}</span><span class="m" style="margin-left:auto">${q.id}</span></div><p class="frage" id="fq">${q.q}</p>${q.i?bild(q.i,q.alt):''}
+${auf?`<p class="urt ${k.ant[i]===0?'gut':'ko'}" role="status" style="margin:0 0 12px">${k.ant[i]===0?'Richtig':'Leider falsch'}</p><div class="ant">${aufl(lz.ed,q.id,q,k.ord[i],k.ant[i])}</div>`:`<div class="ant" role="radiogroup" aria-labelledby="fq">${k.ord[i].map((o,j)=>`<button role="radio" data-o="${o}" aria-checked="false"><span class="l">${L[j]}</span><span>${q.a[o]}${q.ai?bild(q.ai[o],'Antwortbild '+L[j]):''}</span></button>`).join('')}</div>`}
+${fertig?`<p class="urt ${gut?'gut':'ko'}" id="lerg">${gut?(ende?`Geschafft: Du bist mit allen ${alle.length} Fragen durch.`:z==1?'Richtig. Weiter geht es.':`Alle ${z} richtig. Die nächsten Fragen sind frei.`):`${r} von ${z} richtig. Weiter geht es, wenn alle ${z} stimmen.`}</p>`:''}
+<div class="row" style="margin-top:20px"><button id="zu" ${i?'':'disabled'}>Zurück</button>${fertig?`${i<z-1?'<button id="we">Weiter</button>':''}<button class="go" id="nx">${gut?(ende?'Zur Startseite':'Nächste Fragen'):`Diese ${z} noch einmal`}</button>`:`<button id="we">Weiter</button>`}</div>${mleiste(q.id)}${auf?`<section class="erk"><h3>Erklärung</h3>${erkHtml(lz.ed,q.id)}</section>`:''}`;
+ $('fk').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>lwaehle(+b.dataset.o));
+ $('zu').onclick=()=>lgeh(i-1);if($('we'))$('we').onclick=()=>lweiter();
+ if($('nx'))$('nx').onclick=()=>{if(ende){start();oben()}else if(gut)loeffne(s.b+1);else{delete s.blk[s.b];lzeige();oben()}};
+ $('kstand').textContent=`${Math.min(alle.length,s.n*5)} von ${alle.length} geschafft`;
+ $('bogen').innerHTML=ids.map((id,j)=>`<button data-i="${j}" data-q="${id}" class="${k.ant[j]===null?'':k.ant[j]===0?'ri':'fa'}" aria-current="${j==i}" data-lb="Frage ${s.b*5+j+1}${k.ant[j]===null?'':k.ant[j]===0?', richtig':', falsch'}">${s.b*5+j+1}</button>`).join('');
+ $('bw').innerHTML=Array.from({length:Math.min(m,s.n+1)},(_,b)=>{const e=Math.min(alle.length,b*5+5);return`<option value="${b}" ${b==s.b?'selected':''}>${b*5+1==e?`Frage ${e}`:`Fragen ${b*5+1} bis ${e}`}${b==s.n?', aktuell':''}</option>`}).join('');mzeig()}
+// Weiter: nächste Frage, am Blockende zur ersten noch offenen
+function lweiter(){const {ids,k}=lblock();lgeh(k.pos<ids.length-1?k.pos+1:Math.max(0,k.ant.indexOf(null)))}
+function lwaehle(o){const {s,k}=lblock();if(k.ant[k.pos]!==null)return;k.ant[k.pos]=o;if(k.ant.every(x=>x===0)&&s.b==s.n){s.n++;lspeich()}lzeige();($('nx')||$('we')).focus({preventScroll:true})}
+function neuLauf(ed,mod,teile){lauf={id:Date.now(),ed,mod,i:0,teile:teile.map(t=>{const ids=ziehe(ed,t);return{t,ids,ord:ids.map(()=>misch([0,1,2,3])),ant:ids.map(()=>null),mk:[],pos:0,ende:0,sek:0}})};sichere();vorTeil()}
+$('bn').onclick=async()=>{if(lz){const s=lst(lz.ed,lz.t),g=reihe(lz.ed,lz.t).length,n=Math.min(g,s.n*5),a=await ask(`Was möchtest du neu starten? „Ganzer Teil“ beginnt wieder bei Frage 1${n?` und löscht deinen Stand von ${n} geschafften Fragen`:''}. Deine Markierungen bleiben.`,'Nur diese Fragen','Ganzer Teil');if(!a||!lz)return;
+  if(a=='zwei'){s.n=0;s.b=0;s.blk={};s.r=Date.now();lspeich()}else delete s.blk[s.b];lzeige();oben();return}
+ const l=lauf,a=await ask('Prüfung neu starten? Du bekommst neue Fragen, und dieser Durchlauf wird nicht gewertet. Deine Markierungen bleiben.','Neu starten');if(a&&lauf&&lauf===l)neuLauf(l.ed,l.mod,l.teile.map(t=>t.t))};
+function fehler(w){kopf(false);app.innerHTML='<h1>Fragen konnten nicht geladen werden</h1><p>Prüfe die Verbindung und versuche es noch einmal. Deine Antworten sind gespeichert.</p><button class="go" id="nw">Noch einmal laden</button>';$('nw').onclick=w}
+function verlauf(){const e=$('verl');if(!e||!hist.length)return;e.innerHTML='<h2>Deine Prüfungen</h2><ul class="v">'+hist.map((h,i)=>`<li><span>${esc(new Date(h.id).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))}</span><span>${h.teile.map(t=>{const p=punkte(t);return`<span class="${p>=19?'gut':'ko'}">${esc(t.t)} ${p}</span>`}).join(' &nbsp; ')}</span><span class="m">${esc(h.ed)}. Auflage${h.mod=='sofort'?', sofort aufgelöst':''}</span><button data-h="${i}">Ansehen</button></li>`).join('')+'</ul>';
+ e.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>ergebnis(hist[b.dataset.h]))}
+
+function vorTeil(){const t=lauf.teile[lauf.i];if(t.ende)return teil();kopf(false);
+ app.innerHTML=`<h1>${T[t.t][0]}</h1><p>Teil ${lauf.i+1} von ${lauf.teile.length}. ${sofort()?'25 Fragen, genau eine Antwort ist richtig. Sobald du eine Antwort antippst, siehst du die Lösung und die Erklärung. Die Antwort steht dann fest.':`25 Fragen in ${T[t.t][1]} Minuten, genau eine Antwort ist richtig. Du kannst Antworten ändern, bis du den Teil abgibst. Die Uhr läuft weiter, auch wenn du die Seite schließt.`}</p><div class="row"><button class="go" id="tl">Teil starten</button><button id="ab">Prüfung abbrechen</button></div>`;
+ $('tl').onclick=async()=>{$('tl').disabled=true;try{await Promise.all([ladeKat(lauf.ed),ladePic(t.t),sofort()&&ladeErk(t.t)]);t.start=Date.now();t.ende=sofort()?ENDLOS:Date.now()+T[t.t][1]*6e4;sichere();teil()}catch{fehler(vorTeil)}};
+ $('ab').onclick=async()=>{if(await ask('Prüfung wirklich abbrechen? Dieser Durchlauf wird nicht gewertet.','Abbrechen und verwerfen')){lauf=null;sichere();start()}};oben()}
+async function teil(){const t=lauf.teile[lauf.i];if(Date.now()>=t.ende)return abgeben(true);
+ try{await Promise.all([ladeKat(lauf.ed),ladePic(t.t),sofort()&&ladeErk(t.t)])}catch{return fehler(teil)}
+ kopf(true);$('bab').textContent='Teil abgeben';$('ktitel').textContent=T[t.t][0];$('bm').hidden=sofort();$('uhr').hidden=sofort();$('bn').style.marginLeft=sofort()?'auto':'';app.innerHTML=`<div id="blatt"><section class="karte" id="fk"></section><aside><div id="bogen"></div><p class="m" style="margin-top:10px">${sofort()?'Grün: richtig. Rot: falsch.':'Dunkel: beantwortet.'} Ecke oben: allgemein markiert. Streifen unten: deine Farbe.</p></aside></div>`;
+ $('bogen').innerHTML=t.ids.map((id,i)=>`<button data-i="${i}" data-q="${id}">${i+1}</button>`).join('');
+ $('bogen').onclick=e=>{const b=e.target.closest('[data-i]');if(b)geh(+b.dataset.i)};
+ clearInterval(tick);if(!sofort()){tick=setInterval(uhr,500);uhr()}zeige();oben()}
+function uhr(){if(!lauf)return clearInterval(tick);const t=lauf.teile[lauf.i],r=(t.ende-Date.now())/1000;if(r<=0){clearInterval(tick);return abgeben(true)}$('uhr').textContent=zeit(r);$('uhr').classList.toggle('knapp',r<300)}
+function geh(i){const t=lauf.teile[lauf.i];t.pos=Math.max(0,Math.min(24,i));sichere();zeige();if(innerWidth<821)oben()}
+function zeige(){const t=lauf.teile[lauf.i],i=t.pos,q=kat[lauf.ed][t.ids[i]];
+ const auf=sofort()&&t.ant[i]!==null;
+ $('fk').innerHTML=`<div class="row"><span class="m">Frage ${i+1} von 25</span><span class="m" style="margin-left:auto">${q.id}</span></div><p class="frage" id="fq">${q.q}</p>${q.i?bild(q.i,q.alt):''}
+${auf?`<p class="urt ${t.ant[i]===0?'gut':'ko'}" role="status" style="margin:0 0 12px">${t.ant[i]===0?'Richtig':'Leider falsch'}</p><div class="ant">${aufl(lauf.ed,q.id,q,t.ord[i],t.ant[i])}</div>`:`<div class="ant" role="radiogroup" aria-labelledby="fq">${t.ord[i].map((o,k)=>`<button role="radio" data-o="${o}" aria-checked="${t.ant[i]===o}"><span class="l">${L[k]}</span><span>${q.a[o]}${q.ai?bild(q.ai[o],'Antwortbild '+L[k]):''}</span></button>`).join('')}</div>`}
+<div class="row" style="margin-top:20px"><button id="zu" ${i?'':'disabled'}>Zurück</button><button id="we" ${i<24?'':'disabled'}>Weiter</button></div>${mleiste(q.id)}${auf?`<section class="erk"><h3>Erklärung</h3>${erkHtml(lauf.ed,q.id)}</section>`:''}`;
+ $('fk').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>waehle(+b.dataset.o));
+ $('zu').onclick=()=>geh(i-1);$('we').onclick=()=>geh(i+1);stand()}
+function stand(){const t=lauf.teile[lauf.i];const n=t.ant.filter(x=>x!==null).length;$('kstand').textContent=sofort()?`${punkte(t)} richtig, ${n-punkte(t)} falsch, ${25-n} offen`:n+' von 25 beantwortet';
+ [...$('bogen').children].forEach((b,k)=>{b.className=(t.ant[k]!==null?(sofort()?(t.ant[k]===0?'ri ':'fa '):'da '):'');b.setAttribute('aria-current',k==t.pos);b.dataset.lb=`Frage ${k+1}${t.ant[k]!==null?(sofort()?(t.ant[k]===0?', richtig':', falsch'):', beantwortet'):''}`});mzeig()}
+function waehle(o){const t=lauf.teile[lauf.i];if(sofort()){if(t.ant[t.pos]!==null)return;t.ant[t.pos]=o;sichere();zeige();$('we').focus({preventScroll:true});return}t.ant[t.pos]=o;sichere();$('fk').querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.o===o));stand()}
+function abgeben(ab){for(const d of ['frag','hilfe'])if($(d).open)$(d).close();const t=lauf.teile[lauf.i];t.sek=sofort()?Math.round((Date.now()-(t.start||Date.now()))/1000):Math.round(Math.min(T[t.t][1]*60,T[t.t][1]*60-(t.ende-Date.now())/1000));t.ab=!!ab;lauf.i++;sichere();
+ if(lauf.i<lauf.teile.length)return vorTeil();
+ const h={id:lauf.id,ed:lauf.ed,mod:lauf.mod,teile:lauf.teile.map(({t,ids,ord,ant,sek,ab})=>({t,ids,ord,ant,sek,ab}))};lauf=null;sichere();hist=[h,...hist];ls.set('afu-hist',hist);speichern(h);ergebnis(h)}
+$('bab').onclick=async()=>{if(lz){start();oben();return}const t=lauf.teile[lauf.i],o=t.ant.filter(x=>x===null).length;if(await ask(o?`Noch ${o} ${o==1?'Frage ist':'Fragen sind'} offen und zählen als falsch. Teil trotzdem abgeben?`:sofort()?'Alle 25 Fragen sind beantwortet.':'Alle 25 Fragen sind beantwortet. Nach der Abgabe kannst du nichts mehr ändern.','Teil abgeben')&&lauf&&lauf.teile[lauf.i]===t)abgeben()};
+
+$('bm').onclick=async()=>{if(!await ask('Auf sofortige Auflösung umschalten? Dann entfällt das Zeitlimit, und deine schon beantworteten Fragen werden gleich aufgelöst.','Umschalten')||!lauf||sofort())return;const t=lauf.teile[lauf.i];if(!t?.ende)return;t.start??=t.ende-T[t.t][1]*6e4;t.ende=ENDLOS;lauf.mod='sofort';clearInterval(tick);sichere();teil()};
+
+async function ergebnis(h){kopf(false);app.innerHTML='<p>Auswertung wird geladen …</p>';try{await Promise.all([ladeKat(h.ed),...h.teile.map(t=>ladePic(t.t)),...h.teile.map(t=>ladeErk(t.t))])}catch{return fehler(()=>ergebnis(h))}
+ const K=kat[h.ed],b=Object.fromEntries(h.teile.map(t=>[t.t,punkte(t)>=19])),alle=h.teile.every(t=>b[t.t]),voll=h.teile.length==5;
+ const kl=b.V&&b.B&&b.N?(b.E?(b.A?'A':'E'):'N'):'';
+ const kap={};h.teile.forEach(t=>t.ids.forEach((id,i)=>{const q=K[id];if(!q)return;const k=(kap[(q.p=='V'||q.p=='B'?T[q.p][0]:'Technik')+': '+q.k]??={n:0,r:0});k.n++;if(t.ant[i]===0)k.r++}));
+ const schw=Object.entries(kap).filter(([,v])=>v.r<v.n).sort((x,y)=>(y[1].n-y[1].r)-(x[1].n-x[1].r)).slice(0,6);
+ app.innerHTML=`<h1>${alle?(voll?'Bestanden: Klasse A':'Alle gewählten Teile bestanden'):'Noch nicht bestanden'}</h1>
+<p>${!alle&&voll&&kl?`Deine bestandenen Teile decken schon Klasse ${kl} ab. `:''}Der Strich im Balken ist die Grenze von 19 Punkten.</p>
+${h.teile.map(t=>{const p=punkte(t),u=urteil(p);return`<div class="erg"><strong>${T[t.t][0]}</strong><div class="bar ${p>=19?'ok':''}"><i style="width:${p*4}%"></i></div><span><strong>${p} von 25</strong> <span class="${u[1]}">${u[0]}</span><br><small>${h.mod=='sofort'?'sofort aufgelöst':`${zeit(t.sek)} von ${T[t.t][1]}:00 min${t.ab?', Zeit abgelaufen':''}`}</small></span></div>`}).join('')}
+${schw.length?`<h2>Hier gingen die meisten Punkte verloren</h2><ul class="v">${schw.map(([k,v])=>`<li><span>${esc(k)}</span><span class="ko" style="margin-left:auto">${v.n-v.r} von ${v.n} falsch</span></li>`).join('')}</ul>`:''}
+<h2>Fragen durchsehen</h2><div class="row seg" id="flt" style="margin-bottom:14px"><button data-f="1" aria-pressed="true">Nur Fehler</button><button data-f="0" aria-pressed="false">Alle Fragen</button><button id="cp">Fehlerliste kopieren</button></div><div id="fl"></div>
+<div class="row" style="margin-top:20px"><button class="go" id="hm">Zur Startseite</button></div>`;
+ const liste=nur=>{$('fl').innerHTML=h.teile.map(t=>{const x=t.ids.map((id,i)=>[id,i]).filter(([,i])=>!nur||t.ant[i]!==0);return x.length?`<h2>${T[t.t][0]}</h2>`+x.map(([id,i])=>{const q=K[id];if(!q)return'';return`<article class="fr"><small>Frage ${i+1}, ${id}, ${esc(q.k)}</small><p class="frage">${q.q}</p>${q.i?bild(q.i,q.alt):''}<div class="ant">${aufl(h.ed,id,q,t.ord[i],t.ant[i])}</div>${t.ant[i]===null?'<p class="ko" style="margin:10px 0 0">Nicht beantwortet</p>':''}${mleiste(id)}<details><summary>Erklärung lesen</summary><div class="erk" style="border:0;margin:0;padding:0">${erkHtml(h.ed,id)}</div></details></article>`}).join(''):''}).join('')||'<p>Keine Fehler.</p>'};liste(true);
+ $('flt').onclick=e=>{const f=e.target.dataset.f;if(!f)return;$('flt').querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x==e.target));liste(f=='1')};
+ $('cp').onclick=async()=>{const s='Simulation '+new Date(h.id).toLocaleDateString('de-DE')+', '+h.ed+'. Auflage\n'+h.teile.map(t=>`${T[t.t][0]}: ${punkte(t)}/25, falsch: ${t.ids.filter((_,i)=>t.ant[i]!==0).join(', ')||'keine'}`).join('\n');try{await navigator.clipboard.writeText(s);$('cp').textContent='Kopiert'}catch{$('cp').textContent='Kopieren nicht möglich'}};
+ $('hm').onclick=()=>{start();oben()};oben()}
+
+const HT=[['Frequenzplan',1,3],['Rufzeichenplan',4,8],['Bandplan 2 m',9,9],['Bandplan 70 cm',10,10],['Formeln',11,18],['Formelzeichen',19,20],['Materialwerte',21,21],['Kabeldämpfung',22,22]];
+let hr=4;
+function hilfe(){$('hreg').innerHTML=HT.map((h,i)=>`<button data-r="${i}">${h[0]}</button>`).join('');const z=i=>{hr=i;const s=[];for(let p=HT[i][1];p<=HT[i][2];p++)s.push(`<img src="hilfe-${String(p).padStart(2,'0')}.jpg" alt="${HT[i][0]}, Seite ${p} der amtlichen Hilfsmittel">`);$('hs').innerHTML=s.join('');$('hs').scrollTop=0;[...$('hreg').children].forEach((b,k)=>{b.setAttribute('aria-pressed',k==i)});$('hreg').className='seg'};$('hreg').onclick=e=>e.target.dataset.r&&z(+e.target.dataset.r);z(hr);$('hilfe').showModal()}
+$('bh').onclick=hilfe;$('hx').onclick=()=>$('hilfe').close();$('hz').onclick=()=>{$('hz').textContent=$('hs').classList.toggle('gross')?'Kleiner':'Größer'};
+addEventListener('keydown',e=>{if($('kopf').hidden||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||!$('fk'))return;if(e.target.matches?.('select'))return;const k=e.key.toLowerCase(),lb=lz&&lblock().k,t=lz?null:lauf.teile[lauf.i],n='abcd'.indexOf(k),m='1234'.indexOf(k),w=n>=0?n:m;if(lz){if(w>=0)lwaehle(lb.ord[lb.pos][w]);else if(e.key=='ArrowRight')lgeh(lb.pos+1);else if(e.key=='ArrowLeft')lgeh(lb.pos-1);else return;e.preventDefault();return}if(w>=0)waehle(t.ord[t.pos][w]);else if(e.key=='ArrowRight')geh(t.pos+1);else if(e.key=='ArrowLeft')geh(t.pos-1);else return;e.preventDefault()});
+
+const pfad=()=>'data/users/'+uid;
+const lbesser=(n,r,s)=>r>(s.r||0)||r==(s.r||0)&&n>s.n;
+function lmerge(h){for(const k in h.lern){const n=h.lern[k],r=h.res?.[k]||0,l=lst(k[0],k[1]);if(lbesser(n,r,l)&&!(lz&&lz.ed+lz.t==k)){l.n=n;l.r=r;l.b=n;l.blk={}}}lsich()}
+let lkette=Promise.resolve();
+const lspeich=()=>lkette=lkette.then(async()=>{if(!db||!uid)return;try{const d=db.doc(pfad()+'/lern'),x=await d.get(),h=x.exists?JSON.parse(x.data().json):{lern:{}};lmerge(h);const o={lern:{...h.lern},res:{...h.res}};
+ for(const k in lernst){const l=lernst[k];if(!(k in o.lern)||!lbesser(o.lern[k],o.res[k]||0,l)){o.lern[k]=l.n;o.res[k]=l.r||0}}await d.set({json:JSON.stringify(o)})}catch{}});
+async function speichern(h){if(db&&uid)try{await db.doc(pfad()+'/'+'p'+h.id).set({json:JSON.stringify(h)})}catch{}}
+(async()=>{try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;uid=await u.id();if(!uid)return;db=d;mabgleich();const s=await db.collection(pfad()).get();const da=new Set();
+ for(const x of s.docs){try{const h=JSON.parse(x.data().json);if(h.lern){lmerge(h);continue}da.add(h.id);if(!hist.some(y=>y.id===h.id))hist.push(h)}catch{}}
+ hist.sort((a,b)=>b.id-a.id);ls.set('afu-hist',hist);lsich();if(!lz&&wahl.mod=='reihe'&&$('teile'))start();if(!s.metadata?.fromCache&&Object.values(lernst).some(x=>x.n||x.r))await lspeich();if(!s.metadata?.fromCache)for(const h of hist)if(!da.has(h.id))await speichern(h);verlauf()}catch{}})();
+addEventListener('load',e=>{const i=e.target;if(i.matches?.('.pic img')&&i.naturalWidth)i.style.width=Math.round(i.naturalWidth*(i.closest('.ant')?1.35:1.7))+'px'},true);
+// ---- Nur in der Offline-Fassung: Offline-Speicher und Übertragen des Lernstands ----
+let offtext='Wird für offline vorbereitet …';
+const offz=t=>{offtext=t;const e=$('off');if(e)e.textContent=t};
+const stuecke=async()=>{const n=(await caches.keys()).filter(k=>k.startsWith('funk-'));let m=0;for(const k of n)m=Math.max(m,(await (await caches.open(k)).keys()).length);return m};
+(async()=>{if(!('serviceWorker' in navigator))return offz('Dieser Browser kann die App nicht offline speichern.');
+ try{const reg=await navigator.serviceWorker.register('sw.js');
+  if(!reg.active){const u=setInterval(async()=>offz(`Wird für offline geladen: ${await stuecke()} von 63 Dateien. Bitte offen lassen.`),700);
+   try{await new Promise((ja,nein)=>{const w=reg.installing||reg.waiting;if(!w)return reg.active?ja():nein();const f=()=>{if(w.state=='activated')ja();else if(w.state=='redundant')nein()};w.addEventListener('statechange',f);f()})}finally{clearInterval(u)}}
+  offz('Offline bereit. Du brauchst jetzt kein Internet mehr.');navigator.storage?.persist?.().catch(()=>{});
+ }catch{offz(navigator.serviceWorker.controller?'Offline bereit. Du brauchst jetzt kein Internet mehr.':'Noch nicht offline gespeichert. Öffne die App noch einmal mit Internet.')}})();
+const stand64=()=>'FUNK1:'+btoa(JSON.stringify({lern:Object.fromEntries(Object.entries(lernst).map(([k,s])=>[k,s.n])),res:Object.fromEntries(Object.entries(lernst).map(([k,s])=>[k,s.r||0])),mark:marken,hist}));
+// Fremder Text: nur übernehmen, was genau so aussieht wie ein Lernstand
+function standLesen(txt){const m=txt.replace(/\s+/g,'').match(/FUNK1:([A-Za-z0-9+/=]+)/);if(!m)throw 0;const o=JSON.parse(atob(m[1])),zahl=x=>Number.isSafeInteger(x)&&x>=0,ID=/^[VBNEA][A-K]\d{3}$/,aus={lern:{},res:{},mark:{},hist:[]};
+ for(const k in o.lern||{})if(/^[34][VBNEA]$/.test(k)&&zahl(o.lern[k])&&o.lern[k]<=150){aus.lern[k]=o.lern[k];aus.res[k]=zahl(o.res?.[k])?o.res[k]:0}
+ for(const k in o.mark||{}){const v=o.mark[k];if(ID.test(k)&&Array.isArray(v)&&(v[0]===0||v[0]===1)&&['','g','y','r'].includes(v[1])&&zahl(v[2]))aus.mark[k]=[v[0],v[1],v[2]]}
+ for(const h of Array.isArray(o.hist)?o.hist:[]){if(!zahl(h?.id)||!['3','4'].includes(h.ed)||!Array.isArray(h.teile)||!h.teile.length)continue;
+  const ok=h.teile.every(t=>ORD.includes(t?.t)&&[t.ids,t.ord,t.ant].every(a=>Array.isArray(a)&&a.length==25)&&t.ids.every(i=>ID.test(i))&&t.ord.every(a=>Array.isArray(a)&&[...a].sort().join()=='0,1,2,3')&&t.ant.every(a=>a===null||[0,1,2,3].includes(a)));
+  if(ok)aus.hist.push({id:h.id,ed:h.ed,mod:h.mod=='sofort'?'sofort':'echt',teile:h.teile.map(t=>({t:t.t,ids:t.ids,ord:t.ord,ant:t.ant,sek:zahl(t.sek)?t.sek:0,ab:!!t.ab}))})}
+ return aus}
+function standNehmen(o){lmerge(o);for(const k in o.mark)if(o.mark[k][2]>mvon(k)[2])marken[k]=o.mark[k];ls.set('afu-mark',marken);
+ for(const h of o.hist)if(!hist.some(y=>y.id===h.id))hist.push(h);hist.sort((a,b)=>b.id-a.id);ls.set('afu-hist',hist)}
+function offstart(){const e=$('off');if(!e)return;e.textContent=offtext;
+ $('ux').onclick=async()=>{const s=stand64();try{await navigator.clipboard.writeText(s);$('um').textContent='Kopiert. Füge den Text auf dem anderen Gerät ein.'}catch{$('ut').value=s;$('ut').select();$('um').textContent='Kopiere den markierten Text.'}};
+ $('un').onclick=()=>{let o;try{o=standLesen($('ut').value)}catch{$('um').textContent='Das ist kein gültiger Lernstand. Er beginnt mit FUNK1:';return}standNehmen(o);wahl.mod='reihe';ls.set('afu-wahl',wahl);start();$('um').textContent='Lernstand übernommen.';$('um').scrollIntoView({block:'center'})}}
+lauf?(lauf.teile[lauf.i]?.ende?teil():vorTeil()):start();ladeKat(wahl.ed).catch(()=>{});
+}
+</script></body></html>
